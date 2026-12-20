@@ -3,10 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>My wishlist 🎄</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Caveat:wght@500;700&family=Montserrat:wght@400;600&display=swap" rel="stylesheet">
+<title>My wishlist</title>
 <style>
   :root {
     --paper: #f6e7d7;
@@ -25,7 +22,7 @@
   html, body { height: 100%; }
   body {
     margin: 0;
-    font-family: 'Montserrat', system-ui, sans-serif;
+    font-family: Georgia, 'Times New Roman', serif;
     color: var(--ink);
     background:
       radial-gradient(900px 500px at 85% 0%, rgba(232, 201, 122, 0.35) 0%, transparent 60%),
@@ -35,73 +32,54 @@
     overflow-x: hidden;
     position: relative;
   }
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    opacity: 0.35;
-    background-image:
-      radial-gradient(rgba(139,30,30,.06) 1px, transparent 1px),
-      radial-gradient(rgba(199,154,60,.06) 1px, transparent 1px);
-    background-size: 18px 18px, 24px 24px;
-    background-position: 0 0, 9px 9px;
-    z-index: 0;
-  }
   #snow-canvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; }
   .content { position: relative; z-index: 2; max-width: 920px; margin: 0 auto; padding: 24px 16px 80px; }
   .garland { display: flex; justify-content: center; align-items: center; gap: 14px; margin-bottom: 6px; flex-wrap: wrap; }
-  .garland .star { width: 18px; height: 18px; color: var(--gold); filter: drop-shadow(0 0 4px rgba(199,154,60,.7)); animation: twinkle 2.2s ease-in-out infinite; }
+  .garland .star { width: 18px; height: 18px; color: var(--gold); animation: twinkle 2.2s ease-in-out infinite; }
   .garland .star:nth-child(2n) { animation-delay: .4s; }
   .garland .star:nth-child(3n) { animation-delay: .8s; }
   .garland .bow { width: 54px; height: 30px; color: var(--red); }
   @keyframes twinkle { 0%,100% { opacity: 1; transform: scale(1) rotate(0deg); } 50% { opacity: .55; transform: scale(.85) rotate(10deg); } }
-  h1 { text-align: center; font-family: 'Great Vibes', cursive; font-size: clamp(48px, 10vw, 92px); font-weight: 400; color: var(--red); margin: 0 0 2px; line-height: 1.05; text-shadow: 0 2px 0 rgba(255,255,255,.6), 0 8px 22px rgba(139,30,30,.18); }
-  .subtitle { text-align: center; font-family: 'Caveat', cursive; font-size: clamp(20px, 3.4vw, 28px); color: var(--muted); margin-bottom: 14px; }
+  h1 { text-align: center; font-size: clamp(44px, 10vw, 88px); font-weight: 400; color: var(--red); margin: 0 0 2px; line-height: 1.05; text-shadow: 0 2px 0 rgba(255,255,255,.6), 0 8px 22px rgba(139,30,30,.18); font-style: italic; }
+  .subtitle { text-align: center; font-size: clamp(18px, 3.2vw, 26px); color: var(--muted); margin-bottom: 14px; font-style: italic; }
   .decor-left, .decor-right { position: absolute; z-index: 1; pointer-events: none; opacity: .95; }
   .decor-left { left: -10px; top: 160px; width: 150px; }
   .decor-right { right: -6px; bottom: 40px; width: 130px; }
   @media (max-width: 720px) { .decor-left { width: 90px; top: 150px; left: -22px; opacity: .7; } .decor-right { width: 90px; right: -18px; bottom: 20px; opacity: .7; } }
-  .timer { text-align: center; font-family: 'Caveat', cursive; font-size: 20px; color: var(--red-soft); margin-bottom: 16px; }
+  .timer { text-align: center; font-size: 20px; color: var(--red-soft); margin-bottom: 16px; font-style: italic; }
   .player { display: flex; flex-direction: column; align-items: center; margin-bottom: 22px; }
   .vinyl-wrap { position: relative; width: 132px; height: 132px; }
-  .vinyl { width: 132px; height: 132px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #1b1b1b 0 38%, #2a2a2a 39% 44%, #181818 45% 62%, #2a2a2a 63% 68%, #141414 69% 100%); border: 4px solid #2a211c; box-shadow: 0 10px 24px rgba(90,26,26,.35), inset 0 0 0 2px rgba(232,201,122,.25); position: relative; cursor: pointer; animation: spin 6s linear infinite; animation-play-state: paused; transition: transform .2s; }
-  .vinyl:hover { transform: scale(1.05); }
+  .vinyl { width: 132px; height: 132px; border-radius: 50%; background: radial-gradient(circle at 50% 50%, #1b1b1b 0 38%, #2a2a2a 39% 44%, #181818 45% 62%, #2a2a2a 63% 68%, #141414 69% 100%); border: 4px solid #2a211c; box-shadow: 0 10px 24px rgba(90,26,26,.35); position: relative; cursor: pointer; animation: spin 6s linear infinite; animation-play-state: paused; }
   .vinyl.playing { animation-play-state: running; }
   .vinyl::before { content: ""; position: absolute; inset: 36%; border-radius: 50%; background: radial-gradient(circle, var(--gold-soft) 0%, var(--gold) 70%, #9c7426 100%); box-shadow: inset 0 0 0 3px #8b1e1e; }
-  .vinyl::after { content: "Merry"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Great Vibes', cursive; font-size: 22px; color: var(--red); z-index: 3; pointer-events: none; }
+  .vinyl::after { content: "Merry"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 20px; color: var(--red); z-index: 3; pointer-events: none; font-style: italic; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .player-note { font-family: 'Caveat', cursive; font-size: 18px; color: var(--muted); margin-top: 10px; text-align: center; }
+  .player-note { font-size: 18px; color: var(--muted); margin-top: 10px; text-align: center; font-style: italic; }
   .toolbar { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-bottom: 22px; }
-  button { font-family: 'Caveat', cursive; font-size: 22px; font-weight: 700; cursor: pointer; border: 2px solid var(--gold); border-radius: 14px; padding: 8px 20px; color: #fff7ec; background: linear-gradient(180deg, var(--red-soft), var(--red)); box-shadow: 0 6px 0 #5a1212, 0 10px 18px rgba(90,26,26,.25); transition: transform .08s, box-shadow .08s, filter .2s; }
+  button { font-family: Georgia, serif; font-size: 18px; font-weight: 700; cursor: pointer; border: 2px solid var(--gold); border-radius: 14px; padding: 10px 20px; color: #fff7ec; background: linear-gradient(180deg, var(--red-soft), var(--red)); box-shadow: 0 6px 0 #5a1212, 0 10px 18px rgba(90,26,26,.25); transition: transform .08s, box-shadow .08s; }
   button:hover { filter: brightness(1.08); }
-  button:active { transform: translateY(4px); box-shadow: 0 2px 0 #5a1212, 0 4px 10px rgba(90,26,26,.25); }
-  button.secondary { background: linear-gradient(180deg, #fff8ec, #f0e2cf); color: var(--red); box-shadow: 0 6px 0 #d9c3a5, 0 10px 18px rgba(90,26,26,.12); }
+  button:active { transform: translateY(4px); box-shadow: 0 2px 0 #5a1212; }
+  button.secondary { background: linear-gradient(180deg, #fff8ec, #f0e2cf); color: var(--red); box-shadow: 0 6px 0 #d9c3a5; }
   button.secondary:active { box-shadow: 0 2px 0 #d9c3a5; }
   .wishlist { display: flex; flex-direction: column; gap: 16px; }
-  .wish { display: grid; grid-template-columns: 130px 1fr; gap: 14px; background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; padding: 14px; position: relative; box-shadow: 0 6px 18px rgba(139,30,30,.08), inset 0 0 0 1px rgba(255,255,255,.5); transition: border-color .2s, box-shadow .2s; }
-  .wish:hover { border-color: var(--gold); box-shadow: 0 8px 26px rgba(199,154,60,.22); }
+  .wish { display: grid; grid-template-columns: 130px 1fr; gap: 14px; background: var(--card); border: 1px solid var(--card-border); border-radius: 18px; padding: 14px; position: relative; box-shadow: 0 6px 18px rgba(139,30,30,.08); }
   .wish-photo { width: 130px; height: 130px; border-radius: 14px; background: rgba(255,255,255,.55); border: 2px dashed rgba(139,30,30,.28); display: flex; align-items: center; justify-content: center; overflow: hidden; position: relative; cursor: pointer; }
   .wish-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .wish-photo .placeholder { font-family: 'Caveat', cursive; font-size: 16px; color: var(--muted); text-align: center; padding: 6px; }
+  .wish-photo .placeholder { font-size: 14px; color: var(--muted); text-align: center; padding: 6px; font-style: italic; }
   .wish-fields { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-  .wish input[type="text"], .wish input[type="url"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(139,30,30,.25); background: rgba(255,255,255,.7); color: var(--ink); font-family: 'Montserrat', sans-serif; font-size: 14px; outline: none; }
+  .wish input[type="text"], .wish input[type="url"] { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(139,30,30,.25); background: rgba(255,255,255,.7); color: var(--ink); font-family: Georgia, serif; font-size: 14px; outline: none; }
   .wish input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(199,154,60,.25); }
   .wish-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-  .wish-row .link-btn { background: rgba(47,74,47,.12); color: var(--green); border: 1px solid rgba(47,74,47,.35); border-radius: 8px; padding: 6px 10px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-family: 'Montserrat', sans-serif; font-weight: 600; }
-  .wish-row .link-btn:hover { background: rgba(47,74,47,.22); }
-  .checkbox-wrap { display: inline-flex; align-items: center; gap: 8px; font-family: 'Caveat', cursive; font-size: 19px; color: var(--ink); background: rgba(255,255,255,.65); border: 1px solid rgba(139,30,30,.2); padding: 4px 12px; border-radius: 10px; cursor: pointer; user-select: none; }
+  .wish-row .link-btn { background: rgba(47,74,47,.12); color: var(--green); border: 1px solid rgba(47,74,47,.35); border-radius: 8px; padding: 6px 10px; font-size: 12px; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 600; }
+  .checkbox-wrap { display: inline-flex; align-items: center; gap: 8px; font-size: 16px; color: var(--ink); background: rgba(255,255,255,.65); border: 1px solid rgba(139,30,30,.2); padding: 4px 12px; border-radius: 10px; cursor: pointer; user-select: none; font-style: italic; }
   .checkbox-wrap input { accent-color: var(--red); width: 18px; height: 18px; cursor: pointer; }
-  .gift-name { padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(139,30,30,.2); background: rgba(255,255,255,.7); color: var(--ink); font-family: 'Caveat', cursive; font-size: 18px; max-width: 170px; outline: none; }
-  .gift-name:focus { border-color: var(--gold); }
-  .remove-btn { position: absolute; top: 10px; right: 10px; background: var(--red); color: #fff7ec; border: 2px solid var(--gold); border-radius: 50%; width: 32px; height: 32px; font-size: 18px; padding: 0; display: flex; align-items: center; justify-content: center; line-height: 1; box-shadow: 0 3px 0 #5a1212; }
-  .remove-btn:hover { filter: brightness(1.1); }
-  .remove-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #5a1212; }
+  .gift-name { padding: 6px 10px; border-radius: 10px; border: 1px solid rgba(139,30,30,.2); background: rgba(255,255,255,.7); color: var(--ink); font-family: Georgia, serif; font-size: 16px; max-width: 170px; outline: none; font-style: italic; }
+  .remove-btn { position: absolute; top: 10px; right: 10px; background: var(--red); color: #fff7ec; border: 2px solid var(--gold); border-radius: 50%; width: 32px; height: 32px; font-size: 18px; padding: 0; display: flex; align-items: center; justify-content: center; line-height: 1; cursor: pointer; }
   .wish.done { opacity: .72; }
   .wish.done .wish-photo { filter: grayscale(.35); }
-  @media (max-width: 620px) { .wish { grid-template-columns: 1fr; } .wish-photo { width: 100%; height: 190px; } .remove-btn { top: 8px; right: 8px; } }
-  .empty-state { text-align: center; font-family: 'Caveat', cursive; font-size: 22px; color: var(--muted); padding: 32px 12px; border: 2px dashed rgba(139,30,30,.25); border-radius: 18px; background: rgba(255,255,255,.4); }
-  .footer-note { text-align: center; font-family: 'Caveat', cursive; font-size: 18px; color: var(--muted); margin-top: 30px; }
+  @media (max-width: 620px) { .wish { grid-template-columns: 1fr; } .wish-photo { width: 100%; height: 190px; } }
+  .empty-state { text-align: center; font-size: 20px; color: var(--muted); padding: 32px 12px; border: 2px dashed rgba(139,30,30,.25); border-radius: 18px; background: rgba(255,255,255,.4); font-style: italic; }
+  .footer-note { text-align: center; font-size: 16px; color: var(--muted); margin-top: 30px; font-style: italic; }
 </style>
 </head>
 <body>
@@ -116,9 +94,6 @@
   <circle cx="100" cy="128" r="5" fill="#c79a3c"/>
   <circle cx="50" cy="158" r="5" fill="#8b1e1e"/>
   <circle cx="108" cy="190" r="5" fill="#c79a3c"/>
-  <circle cx="72" cy="196" r="4" fill="#e8c97a"/>
-  <path d="M60 110 q-10 -8 -14 2 q10 2 14 6 q4 -4 14 -6 q-4 -10 -14 -2z" fill="#8b1e1e"/>
-  <path d="M96 170 q-10 -8 -14 2 q10 2 14 6 q4 -4 14 -6 q-4 -10 -14 -2z" fill="#8b1e1e"/>
 </svg>
 
 <svg class="decor-right" viewBox="0 0 140 220" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -137,15 +112,12 @@
   <circle cx="70" cy="120" r="3" fill="#2a211c"/>
   <circle cx="70" cy="140" r="3" fill="#2a211c"/>
   <circle cx="70" cy="160" r="3" fill="#2a211c"/>
-  <path d="M38 130 l-16 -10 M102 130 l16 -10" stroke="#5a3a1a" stroke-width="3" stroke-linecap="round"/>
 </svg>
 
 <div class="content">
   <div class="garland">
     <svg class="bow" viewBox="0 0 54 30" fill="none"><path d="M27 15 q-18 -14 -24 0 q6 14 24 0 q18 14 24 0 q-6 -14 -24 0z" fill="#8b1e1e"/><circle cx="27" cy="15" r="4" fill="#c79a3c"/></svg>
     <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z"/></svg>
-    <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z"/></svg>
-    <svg class="bow" viewBox="0 0 54 30" fill="none"><path d="M27 15 q-18 -14 -24 0 q6 14 24 0 q18 14 24 0 q-6 -14 -24 0z" fill="#8b1e1e"/><circle cx="27" cy="15" r="4" fill="#c79a3c"/></svg>
     <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 l3 7 8 1 -6 5 2 8 -7 -4 -7 4 2 -8 -6 -5 8 -1z"/></svg>
   </div>
 
@@ -173,12 +145,10 @@
   <div class="footer-note">Made with ❤ for New Year</div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 (function () {
   'use strict';
 
-  /* ---------- СНЕГОПАД ---------- */
   var canvas = document.getElementById('snow-canvas');
   var ctx = canvas.getContext('2d');
   var flakes = [], W = 0, H = 0;
@@ -207,10 +177,7 @@
       ctx.beginPath();
       ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
       ctx.fillStyle = 'rgba(255,255,255,' + f.opacity + ')';
-      ctx.shadowColor = 'rgba(199,154,60,0.35)';
-      ctx.shadowBlur = 6;
       ctx.fill();
-      ctx.shadowBlur = 0;
       f.y += f.speed; f.x += f.drift;
       if (f.y > H + 6) { f.y = -6; f.x = Math.random() * W; }
       if (f.x > W + 6) f.x = -6;
@@ -220,7 +187,6 @@
   }
   draw();
 
-  /* ---------- ТАЙМЕР ---------- */
   var timerEl = document.getElementById('timer');
   function updateTimer() {
     var now = new Date();
@@ -228,7 +194,7 @@
     var target = new Date(year + 1, 0, 1, 0, 0, 0);
     if (now < new Date(year, 0, 1)) target = new Date(year, 0, 1);
     var diff = target - now;
-    if (diff <= 0) { timerEl.textContent = 'С Новым годом! 🎉'; return; }
+    if (diff <= 0) { timerEl.textContent = 'С Новым годом!'; return; }
     var d = Math.floor(diff / 86400000);
     var h = Math.floor(diff / 3600000) % 24;
     var m = Math.floor(diff / 60000) % 60;
@@ -237,7 +203,6 @@
   updateTimer();
   setInterval(updateTimer, 60000);
 
-  /* ---------- ПЛАСТИНКА ---------- */
   var vinyl = document.getElementById('vinyl');
   var audio = document.getElementById('music');
   var note = document.getElementById('playerNote');
@@ -247,74 +212,29 @@
       if (p && p.then) {
         p.then(function () {
           vinyl.classList.add('playing');
-          note.textContent = 'Играет рождественская музыка 🎶';
+          note.textContent = 'Играет рождественская музыка';
         }).catch(function () {
           note.textContent = 'Нет файла christmas.mp3 рядом с index.html';
         });
       } else {
         vinyl.classList.add('playing');
-        note.textContent = 'Играет рождественская музыка 🎶';
+        note.textContent = 'Играет рождественская музыка';
       }
     } else {
       audio.pause();
       vinyl.classList.remove('playing');
-      note.textContent = 'Пауза. Нажми на пластинку 🎵';
+      note.textContent = 'Пауза. Нажми на пластинку';
     }
   });
 
-  /* ---------- SUPABASE ---------- */
-  var SUPABASE_URL = 'https://cfjykjqftioqbottnekh.supabase.co';
-  var SUPABASE_KEY = 'sb_publishable_6V-9vN0MJRkAOOIY2xxDRw_msEkKnCP';
-  var supa = null;
-  try {
-    if (window.supabase && window.supabase.createClient) {
-      supa = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-    }
-  } catch (e) { console.warn('Supabase init error', e); }
-
-  /* ---------- ДАННЫЕ ---------- */
   var wishes = [];
-  var LOCAL_KEY = 'wishes_local_v2';
+  var LOCAL_KEY = 'wishes_local_v3';
   function loadLocal() {
     try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '[]'); }
     catch (e) { return []; }
   }
   function saveLocal() {
     try { localStorage.setItem(LOCAL_KEY, JSON.stringify(wishes)); } catch (e) {}
-  }
-
-  function loadWishes() {
-    if (!supa) { wishes = loadLocal(); render(); return; }
-    supa.from('wishes').select('*').order('created_at', { ascending: true })
-      .then(function (res) {
-        if (res.error) { console.warn('load error', res.error); wishes = loadLocal(); }
-        else { wishes = res.data || []; saveLocal(); }
-        render();
-      })
-      .catch(function (err) { console.warn('fetch failed', err); wishes = loadLocal(); render(); });
-  }
-
-  function saveWish(wish) {
-    saveLocal();
-    if (!supa) return;
-    supa.from('wishes').upsert({
-      id: wish.id,
-      title: wish.title || '',
-      url: wish.url || '',
-      photo: wish.photo || '',
-      gifted: !!wish.gifted,
-      gifted_by: wish.giftedBy || ''
-    }, { onConflict: 'id' }).then(function (res) {
-      if (res.error) console.warn('save error', res.error);
-    });
-  }
-
-  function deleteWish(id) {
-    saveLocal();
-    if (!supa) return;
-    supa.from('wishes').delete().eq('id', id).then(function (res) {
-      if (res.error) console.warn('delete error', res.error);
-    });
   }
 
   function compressImage(file, cb) {
@@ -330,7 +250,9 @@
         c.width = width; c.height = height;
         c.getContext('2d').drawImage(img, 0, 0, width, height);
         c.toBlob(function (blob) {
-          cb(new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
+          var fr = new FileReader();
+          fr.onload = function () { cb(fr.result); };
+          fr.readAsDataURL(blob);
         }, 'image/jpeg', 0.82);
       };
       img.src = reader.result;
@@ -338,19 +260,6 @@
     reader.readAsDataURL(file);
   }
 
-  function uploadPhoto(file, wishId) {
-    if (!supa) return Promise.resolve(null);
-    var ext = (file.name.split('.').pop() || 'jpg');
-    var fileName = wishId + '_' + Date.now() + '.' + ext;
-    return supa.storage.from('wish-photos').upload(fileName, file, { contentType: file.type })
-      .then(function (res) {
-        if (res.error) { console.warn('upload error', res.error); return null; }
-        return supa.storage.from('wish-photos').getPublicUrl(fileName).data.publicUrl;
-      })
-      .catch(function (err) { console.warn('upload failed', err); return null; });
-  }
-
-  /* ---------- РЕНДЕР ---------- */
   var wishlistEl = document.getElementById('wishlist');
 
   function render() {
@@ -358,7 +267,7 @@
     if (!wishes.length) {
       var e = document.createElement('div');
       e.className = 'empty-state';
-      e.textContent = 'Пока нет желаний. Нажми «Добавить желание» ✨';
+      e.textContent = 'Пока нет желаний. Нажми «Добавить желание»';
       wishlistEl.appendChild(e);
       return;
     }
@@ -389,15 +298,10 @@
       fileInput.addEventListener('change', function (e) {
         var f = e.target.files && e.target.files[0];
         if (!f) return;
-        compressImage(f, function (compressed) {
-          uploadPhoto(compressed, wish.id).then(function (url) {
-            if (url) { wish.photo = url; saveWish(wish); render(); }
-            else {
-              var fr = new FileReader();
-              fr.onload = function () { wish.photo = fr.result; saveWish(wish); render(); };
-              fr.readAsDataURL(compressed);
-            }
-          });
+        compressImage(f, function (dataUrl) {
+          wish.photo = dataUrl;
+          saveLocal();
+          render();
         });
       });
 
@@ -408,15 +312,10 @@
           if (items[i].type.indexOf('image/') === 0) {
             var f = items[i].getAsFile();
             if (f) {
-              compressImage(f, function (compressed) {
-                uploadPhoto(compressed, wish.id).then(function (url) {
-                  if (url) { wish.photo = url; saveWish(wish); render(); }
-                  else {
-                    var fr = new FileReader();
-                    fr.onload = function () { wish.photo = fr.result; saveWish(wish); render(); };
-                    fr.readAsDataURL(compressed);
-                  }
-                });
+              compressImage(f, function (dataUrl) {
+                wish.photo = dataUrl;
+                saveLocal();
+                render();
               });
               e.preventDefault();
               break;
@@ -432,13 +331,13 @@
       titleInput.type = 'text';
       titleInput.placeholder = 'Название желания';
       titleInput.value = wish.title || '';
-      titleInput.addEventListener('input', function () { wish.title = titleInput.value; saveWish(wish); });
+      titleInput.addEventListener('input', function () { wish.title = titleInput.value; saveLocal(); });
 
       var urlInput = document.createElement('input');
       urlInput.type = 'url';
       urlInput.placeholder = 'Ссылка на WB / Ozon';
       urlInput.value = wish.url || '';
-      urlInput.addEventListener('input', function () { wish.url = urlInput.value; saveWish(wish); });
+      urlInput.addEventListener('input', function () { wish.url = urlInput.value; saveLocal(); });
 
       var linksRow = document.createElement('div');
       linksRow.className = 'wish-row';
@@ -448,8 +347,8 @@
         a.href = wish.url;
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
-        a.textContent = wish.url.indexOf('wildberries') !== -1 ? '🛒 Wildberries' :
-                        wish.url.indexOf('ozon') !== -1 ? '🛒 Ozon' : '🔗 Открыть ссылку';
+        a.textContent = wish.url.indexOf('wildberries') !== -1 ? 'Wildberries' :
+                        wish.url.indexOf('ozon') !== -1 ? 'Ozon' : 'Открыть ссылку';
         linksRow.appendChild(a);
       }
 
@@ -464,7 +363,7 @@
       cb.addEventListener('change', function () {
         wish.gifted = cb.checked;
         card.classList.toggle('done', wish.gifted);
-        saveWish(wish);
+        saveLocal();
       });
       var span = document.createElement('span');
       span.textContent = 'Я дарю это';
@@ -477,7 +376,7 @@
       giftName.className = 'gift-name';
       giftName.placeholder = 'Кто дарит';
       giftName.value = wish.giftedBy || '';
-      giftName.addEventListener('input', function () { wish.giftedBy = giftName.value; saveWish(wish); });
+      giftName.addEventListener('input', function () { wish.giftedBy = giftName.value; saveLocal(); });
       checkRow.appendChild(giftName);
 
       fields.appendChild(titleInput);
@@ -491,8 +390,8 @@
       rm.title = 'Удалить';
       rm.addEventListener('click', function () {
         if (confirm('Удалить это желание?')) {
-          deleteWish(wish.id);
           wishes = wishes.filter(function (w) { return w.id !== wish.id; });
+          saveLocal();
           render();
         }
       });
@@ -504,27 +403,25 @@
     });
   }
 
-  /* ---------- КНОПКИ ---------- */
   document.getElementById('addBtn').addEventListener('click', function () {
     var w = {
       id: 'w_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
       title: '', url: '', photo: '', gifted: false, giftedBy: ''
     };
     wishes.push(w);
-    saveWish(w);
+    saveLocal();
     render();
   });
 
   document.getElementById('clearBtn').addEventListener('click', function () {
     if (!confirm('Удалить все желания?')) return;
-    var copy = wishes.slice();
-    copy.forEach(function (w) { deleteWish(w.id); });
     wishes = [];
+    saveLocal();
     render();
   });
 
-  /* ---------- СТАРТ ---------- */
-  loadWishes();
+  wishes = loadLocal();
+  render();
 })();
 </script>
 </body>
