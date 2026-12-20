@@ -138,7 +138,7 @@
     <source src="christmas.mp3" type="audio/mpeg">
   </audio>
 
-  <div class="toolbar">
+  <div class="toolbar" id="adminToolbar" style="display:none;">
     <button id="addBtn">＋ Добавить желание</button>
     <button class="secondary" id="clearBtn">🧹 Очистить всё</button>
   </div>
@@ -154,6 +154,11 @@
 
   var SUPABASE_URL = 'https://cfjykjqftioqbottnekh.supabase.co';
   var SUPABASE_KEY = 'sb_publishable_6V-9vN0MJRkAOOIY2xxDRw_msEkKnCP';
+  var EDIT_SECRET = 'xmas2026';
+
+  var params = new URLSearchParams(window.location.search);
+  var isEditMode = params.get('edit') === EDIT_SECRET;
+
   var supa = null;
   try {
     if (window.supabase && window.supabase.createClient) {
@@ -164,7 +169,10 @@
   var syncEl = document.getElementById('syncStatus');
   function setSync(text) { syncEl.textContent = text || ''; }
 
-  /* СНЕГОПАД */
+  if (isEditMode) {
+    document.getElementById('adminToolbar').style.display = 'flex';
+  }
+
   var canvas = document.getElementById('snow-canvas');
   var ctx = canvas.getContext('2d');
   var flakes = [], W = 0, H = 0;
@@ -196,7 +204,6 @@
   }
   draw();
 
-  /* ТАЙМЕР */
   var timerEl = document.getElementById('timer');
   function updateTimer() {
     var now = new Date();
@@ -210,7 +217,6 @@
   }
   updateTimer(); setInterval(updateTimer, 60000);
 
-  /* ПЛАСТИНКА */
   var vinyl = document.getElementById('vinyl');
   var audio = document.getElementById('music');
   var note = document.getElementById('playerNote');
@@ -228,9 +234,8 @@
     }
   });
 
-  /* ДАННЫЕ */
   var wishes = [];
-  var LOCAL_KEY = 'wishes_local_v4';
+  var LOCAL_KEY = 'wishes_local_v5';
   function loadLocal() { try { return JSON.parse(localStorage.getItem(LOCAL_KEY)||'[]'); } catch(e){ return []; } }
   function saveLocal() { try { localStorage.setItem(LOCAL_KEY, JSON.stringify(wishes)); } catch(e){} }
 
@@ -239,28 +244,39 @@
     setSync('Загрузка…');
     supa.from('wishes').select('*').order('created_at', { ascending: true })
       .then(function (res) {
-        if (res.error) { console.warn('load error', res.error); wishes = loadLocal(); setSync('Офлайн-режим (не удалось загрузить)'); }
+        if (res.error) { console.warn('load error', res.error); wishes = loadLocal(); setSync('Офлайн-режим'); }
         else { wishes = res.data || []; saveLocal(); setSync(''); }
         render();
       })
       .catch(function (err) { console.warn('fetch failed', err); wishes = loadLocal(); setSync('Офлайн-режим'); render(); });
   }
 
-  function saveWish(wish) {
+  function insertWish(wish) {
     saveLocal();
-    if (!supa) return;
-    supa.from('wishes').upsert({
+    if (!supa) return Promise.resolve();
+    return supa.from('wishes').insert({
       id: wish.id, title: wish.title||'', url: wish.url||'', photo: wish.photo||'',
       gifted: !!wish.gifted, gifted_by: wish.giftedBy||''
-    }, { onConflict: 'id' }).then(function (res) {
-      if (res.error) { console.warn('save error', res.error); setSync('Ошибка сохранения — проверьте SQL'); }
+    }).then(function (res) {
+      if (res.error) { console.warn('insert error', res.error); setSync('Ошибка сохранения'); }
+    });
+  }
+
+  function updateWish(wish) {
+    saveLocal();
+    if (!supa) return Promise.resolve();
+    return supa.from('wishes').update({
+      title: wish.title||'', url: wish.url||'', photo: wish.photo||'',
+      gifted: !!wish.gifted, gifted_by: wish.giftedBy||''
+    }).eq('id', wish.id).then(function (res) {
+      if (res.error) { console.warn('update error', res.error); setSync('Ошибка сохранения'); }
     });
   }
 
   function deleteWish(id) {
     saveLocal();
-    if (!supa) return;
-    supa.from('wishes').delete().eq('id', id).then(function (res) {
+    if (!supa) return Promise.resolve();
+    return supa.from('wishes').delete().eq('id', id).then(function (res) {
       if (res.error) console.warn('delete error', res.error);
     });
   }
@@ -291,21 +307,24 @@
     var fileName = wishId + '_' + Date.now() + '.' + ext;
     return supa.storage.from('wish-photos').upload(fileName, file, { contentType: file.type })
       .then(function (res) {
-        if (res.error) { console.warn('upload error', res.error); setSync('Ошибка загрузки фото'); return null; }
+        if (res.error) { console.warn('upload error', res.error); setSync('Ошибка фото'); return null; }
         return supa.storage.from('wish-photos').getPublicUrl(fileName).data.publicUrl;
       })
       .catch(function (err) { console.warn('upload failed', err); return null; });
   }
 
-  /* РЕНДЕР */
   var wishlistEl = document.getElementById('wishlist');
+
   function render() {
     wishlistEl.innerHTML = '';
     if (!wishes.length) {
       var e = document.createElement('div'); e.className = 'empty-state';
-      e.textContent = 'Пока нет желаний. Нажми «Добавить желание»';
+      e.textContent = isEditMode
+        ? 'Пока нет желаний. Нажми «Добавить желание» выше.'
+        : 'Пока нет желаний.';
       wishlistEl.appendChild(e); return;
     }
+
     wishes.forEach(function (wish) {
       var card = document.createElement('div');
       card.className = 'wish' + (wish.gifted ? ' done' : '');
@@ -316,67 +335,84 @@
         var img = document.createElement('img'); img.src = wish.photo; img.alt = wish.title || 'Фото';
         photoWrap.appendChild(img);
       } else {
-        var p = document.createElement('div'); p.className = 'placeholder'; p.textContent = 'Нет фото (клик или Ctrl+V)';
+        var p = document.createElement('div'); p.className = 'placeholder';
+        p.textContent = isEditMode ? 'Нет фото (клик или Ctrl+V)' : 'Нет фото';
         photoWrap.appendChild(p);
       }
-      var fileInput = document.createElement('input');
-      fileInput.type = 'file'; fileInput.accept = 'image/*'; fileInput.hidden = true;
-      photoWrap.addEventListener('click', function () { fileInput.click(); });
-      fileInput.addEventListener('change', function (e) {
-        var f = e.target.files && e.target.files[0]; if (!f) return;
-        compressImage(f, function (compressed) {
-          uploadPhoto(compressed, wish.id).then(function (url) {
-            if (url) { wish.photo = url; saveWish(wish); render(); }
-            else {
-              var fr = new FileReader();
-              fr.onload = function () { wish.photo = fr.result; saveWish(wish); render(); };
-              fr.readAsDataURL(compressed);
-            }
+
+      if (isEditMode) {
+        var fileInput = document.createElement('input');
+        fileInput.type = 'file'; fileInput.accept = 'image/*'; fileInput.hidden = true;
+        photoWrap.addEventListener('click', function () { fileInput.click(); });
+        fileInput.addEventListener('change', function (e) {
+          var f = e.target.files && e.target.files[0]; if (!f) return;
+          compressImage(f, function (compressed) {
+            uploadPhoto(compressed, wish.id).then(function (url) {
+              if (url) { wish.photo = url; updateWish(wish); render(); }
+              else {
+                var fr = new FileReader();
+                fr.onload = function () { wish.photo = fr.result; updateWish(wish); render(); };
+                fr.readAsDataURL(compressed);
+              }
+            });
           });
         });
-      });
-      photoWrap.addEventListener('paste', function (e) {
-        var items = e.clipboardData && e.clipboardData.items; if (!items) return;
-        for (var i=0; i<items.length; i++) {
-          if (items[i].type.indexOf('image/') === 0) {
-            var f = items[i].getAsFile();
-            if (f) {
-              compressImage(f, function (compressed) {
-                uploadPhoto(compressed, wish.id).then(function (url) {
-                  if (url) { wish.photo = url; saveWish(wish); render(); }
-                  else {
-                    var fr = new FileReader();
-                    fr.onload = function () { wish.photo = fr.result; saveWish(wish); render(); };
-                    fr.readAsDataURL(compressed);
-                  }
+        photoWrap.addEventListener('paste', function (e) {
+          var items = e.clipboardData && e.clipboardData.items; if (!items) return;
+          for (var i=0; i<items.length; i++) {
+            if (items[i].type.indexOf('image/') === 0) {
+              var f = items[i].getAsFile();
+              if (f) {
+                compressImage(f, function (compressed) {
+                  uploadPhoto(compressed, wish.id).then(function (url) {
+                    if (url) { wish.photo = url; updateWish(wish); render(); }
+                    else {
+                      var fr = new FileReader();
+                      fr.onload = function () { wish.photo = fr.result; updateWish(wish); render(); };
+                      fr.readAsDataURL(compressed);
+                    }
+                  });
                 });
-              });
-              e.preventDefault(); break;
+                e.preventDefault(); break;
+              }
             }
           }
-        }
-      });
+        });
+      }
 
       var fields = document.createElement('div');
       fields.className = 'wish-fields';
 
-      var titleInput = document.createElement('input');
-      titleInput.type = 'text'; titleInput.placeholder = 'Название желания';
-      titleInput.value = wish.title || '';
-      titleInput.addEventListener('input', function () { wish.title = titleInput.value; saveWish(wish); });
+      if (isEditMode) {
+        var titleInput = document.createElement('input');
+        titleInput.type = 'text'; titleInput.placeholder = 'Название желания';
+        titleInput.value = wish.title || '';
+        titleInput.addEventListener('input', function () { wish.title = titleInput.value; updateWish(wish); });
 
-      var urlInput = document.createElement('input');
-      urlInput.type = 'url'; urlInput.placeholder = 'Ссылка на WB / Ozon';
-      urlInput.value = wish.url || '';
-      urlInput.addEventListener('input', function () { wish.url = urlInput.value; saveWish(wish); });
+        var urlInput = document.createElement('input');
+        urlInput.type = 'url'; urlInput.placeholder = 'Ссылка на WB / Ozon';
+        urlInput.value = wish.url || '';
+        urlInput.addEventListener('input', function () { wish.url = urlInput.value; updateWish(wish); });
 
-      var linksRow = document.createElement('div');
-      linksRow.className = 'wish-row';
+        fields.appendChild(titleInput);
+        fields.appendChild(urlInput);
+      } else {
+        var titleText = document.createElement('div');
+        titleText.style.fontSize = '20px';
+        titleText.style.fontWeight = '700';
+        titleText.textContent = wish.title || 'Без названия';
+        fields.appendChild(titleText);
+      }
+
       if (wish.url) {
+        var linksRow = document.createElement('div');
+        linksRow.className = 'wish-row';
         var a = document.createElement('a');
         a.className = 'link-btn'; a.href = wish.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        a.textContent = wish.url.indexOf('wildberries') !== -1 ? 'Wildberries' : wish.url.indexOf('ozon') !== -1 ? 'Ozon' : 'Открыть ссылку';
+        a.textContent = wish.url.indexOf('wildberries') !== -1 ? 'Wildberries' :
+                        wish.url.indexOf('ozon') !== -1 ? 'Ozon' : 'Открыть ссылку';
         linksRow.appendChild(a);
+        fields.appendChild(linksRow);
       }
 
       var checkRow = document.createElement('div');
@@ -386,44 +422,47 @@
       label.className = 'checkbox-wrap';
       var cb = document.createElement('input');
       cb.type = 'checkbox'; cb.checked = !!wish.gifted;
-      cb.addEventListener('change', function () { wish.gifted = cb.checked; card.classList.toggle('done', wish.gifted); saveWish(wish); });
+      cb.addEventListener('change', function () { wish.gifted = cb.checked; card.classList.toggle('done', wish.gifted); updateWish(wish); });
       var span = document.createElement('span'); span.textContent = 'Я дарю это';
       label.appendChild(cb); label.appendChild(span); checkRow.appendChild(label);
 
       var giftName = document.createElement('input');
       giftName.type = 'text'; giftName.className = 'gift-name'; giftName.placeholder = 'Кто дарит';
       giftName.value = wish.giftedBy || '';
-      giftName.addEventListener('input', function () { wish.giftedBy = giftName.value; saveWish(wish); });
+      giftName.addEventListener('input', function () { wish.giftedBy = giftName.value; updateWish(wish); });
       checkRow.appendChild(giftName);
 
-      fields.appendChild(titleInput);
-      fields.appendChild(urlInput);
-      fields.appendChild(linksRow);
       fields.appendChild(checkRow);
 
-      var rm = document.createElement('button');
-      rm.className = 'remove-btn'; rm.textContent = '×'; rm.title = 'Удалить';
-      rm.addEventListener('click', function () {
-        if (confirm('Удалить это желание?')) {
-          deleteWish(wish.id);
-          wishes = wishes.filter(function (w) { return w.id !== wish.id; });
-          render();
-        }
-      });
+      if (isEditMode) {
+        var rm = document.createElement('button');
+        rm.className = 'remove-btn'; rm.textContent = '×'; rm.title = 'Удалить';
+        rm.addEventListener('click', function () {
+          if (confirm('Удалить это желание?')) {
+            deleteWish(wish.id);
+            wishes = wishes.filter(function (w) { return w.id !== wish.id; });
+            render();
+          }
+        });
+        card.appendChild(rm);
+      }
 
       card.appendChild(photoWrap);
       card.appendChild(fields);
-      card.appendChild(rm);
       wishlistEl.appendChild(card);
     });
   }
 
   document.getElementById('addBtn').addEventListener('click', function () {
+    if (!isEditMode) return;
     var w = { id: 'w_'+Date.now()+'_'+Math.random().toString(36).slice(2,7), title:'', url:'', photo:'', gifted:false, giftedBy:'' };
-    wishes.push(w); saveWish(w); render();
+    wishes.push(w);
+    insertWish(w);
+    render();
   });
 
   document.getElementById('clearBtn').addEventListener('click', function () {
+    if (!isEditMode) return;
     if (!confirm('Удалить все желания?')) return;
     var copy = wishes.slice();
     copy.forEach(function (w) { deleteWish(w.id); });
